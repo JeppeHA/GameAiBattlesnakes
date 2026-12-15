@@ -14,6 +14,7 @@ import numpy as np
 from stable_baselines3 import DQN
 from stable_baselines3 import PPO
 from hisss_tools import DELTAS, TURN_LIMIT, new_game, board, advance, replay
+import os
 
 
 def prepare_observation(state):
@@ -154,6 +155,7 @@ class SoloEnv(gym.Env):
 
 
 def train(seed, steps, folder):
+    import subprocess
     """Train one network and return (trained model, history of completed episodes).
 
     seed selects the random run. steps counts moves across games, not games or
@@ -215,11 +217,21 @@ def train(seed, steps, folder):
         folder.mkdir(parents=True, exist_ok=True)
         # TODO 2.2: replace the name of the model to be saved once you added PPO above
         model.save(folder/"dqn.zip")
-        with (folder/"training.csv").open("w", newline="") as f:
-            writer = csv.writer(f)
-            writer.writerow(["training_step","episode_return","apples","turns"])
-            writer.writerows(env.history)
-        return model, env.history
+        if not os.path.exists(folder/"training.csv"):
+            with (folder / "training.csv").open("w", newline="") as f:
+                writer = csv.writer(f)
+                writer.writerow(["training_step", "episode_return", "apples", "turns"])
+                writer.writerows(env.history)
+                return model, env.history
+        else:
+            with(folder / "training.csv").open("a", newline="") as f:
+                writer = csv.writer(f)
+                writer.writerows(env.history)
+                return model, env.history
+
+
+
+
     finally:
         env.close()
 
@@ -261,7 +273,7 @@ if __name__ == "__main__":
         parser.error("Use a positive multiple of four steps and a nonnegative seed.")
     # Change --seed to repeat the experiment; each seed and budget gets its own folder.
     #folder = Path("results")/f"dqn_seed{args.seed}_steps{args.steps}"
-    folder = Path("results")/"dqn"
+    folder = Path("results")/"dqn_attempt_1"
     #for i in range(20):
-    model, history = train(0, 20000, folder)
+    model, history = train(0, 1000, folder)
     visualize(model, history, folder, args.seed)
