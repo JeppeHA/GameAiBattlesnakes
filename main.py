@@ -12,6 +12,7 @@
 
 import random
 import typing
+import math
 
 
 # info is called when you create your Battlesnake on play.battlesnake.com
@@ -66,14 +67,42 @@ def move(game_state: typing.Dict) -> typing.Dict:
         is_move_safe["up"] = False
 
     # TODO: Step 1 - Prevent your Battlesnake from moving out of bounds
-    # board_width = game_state['board']['width']
-    # board_height = game_state['board']['height']
+    board_width = game_state['board']['width']
+    board_height = game_state['board']['height']
+    if my_head["x"] == 0:
+        is_move_safe["left"] = False
+    elif my_head["x"] >= board_width - 1:
+        is_move_safe["right"] = False
+    if my_head["y"] == 0:
+        is_move_safe["down"] = False
+    elif my_head["y"] >= board_height - 1:
+        is_move_safe["up"] = False
 
     # TODO: Step 2 - Prevent your Battlesnake from colliding with itself
-    # my_body = game_state['you']['body']
+    my_body = game_state['you']['body']
+    for segment in my_body[1:]:
+        if segment["y"] == my_head["y"] and segment["x"] == my_head["x"] + 1:
+            is_move_safe["right"] = False
+        elif segment["y"] == my_head["y"] and segment["x"] == my_head["x"] - 1:
+            is_move_safe["left"] = False
+        elif segment["x"] == my_head["x"] and segment["y"] == my_head["y"] + 1:
+            is_move_safe["up"] = False
+        elif segment["x"] == my_head["x"] and segment["y"] == my_head["y"] - 1:
+            is_move_safe["down"] = False
 
     # TODO: Step 3 - Prevent your Battlesnake from colliding with other Battlesnakes
-    # opponents = game_state['board']['snakes']
+    opponents = game_state['board']['snakes']
+
+    for snake in opponents:
+        for segment in snake["body"]:
+            if segment["y"] == my_head["y"] and segment["x"] == my_head["x"] + 1:
+                is_move_safe["right"] = False
+            elif segment["y"] == my_head["y"] and segment["x"] == my_head["x"] - 1:
+                is_move_safe["left"] = False
+            elif segment["x"] == my_head["x"] and segment["y"] == my_head["y"] + 1:
+                is_move_safe["up"] = False
+            elif segment["x"] == my_head["x"] and segment["y"] == my_head["y"] - 1:
+                is_move_safe["down"] = False
 
     # Are there any safe moves left?
     safe_moves = []
@@ -89,7 +118,42 @@ def move(game_state: typing.Dict) -> typing.Dict:
     next_move = random.choice(safe_moves)
 
     # TODO: Step 4 - Move towards food instead of random, to regain health and survive longer
-    # food = game_state['board']['food']
+    food = game_state['board']['food']
+
+    min_d = 10000
+    closets_food = {0, 0}
+
+    index = 0
+    for f in food:
+        x = pow(food[index]["x"] - my_head["x"], 2)
+        y = pow(food[index]["y"] - my_head["y"], 2)
+        d = math.sqrt(x + y)
+        if d < min_d:
+            min_d = d
+            closets_food = f
+            print(closets_food)
+        index = index + 1
+
+    if (my_head["x"] < closets_food["x"]):
+        if (is_move_safe["right"]):
+            next_move = "right"
+        else:
+            next_move = random.choice(safe_moves)
+    elif (my_head["x"] > closets_food["x"]):
+        if (is_move_safe["left"]):
+            next_move = "left"
+        else:
+            next_move = random.choice(safe_moves)
+    elif (my_head["y"] < closets_food["y"]):
+        if (is_move_safe["up"]):
+            next_move = "up"
+        else:
+            next_move = random.choice(safe_moves)
+    elif (my_head["y"] > closets_food["y"]):
+        if (is_move_safe["down"]):
+            next_move = "down"
+        else:
+            next_move = random.choice(safe_moves)
 
     print(f"MOVE {game_state['turn']}: {next_move}")
     return {"move": next_move}
