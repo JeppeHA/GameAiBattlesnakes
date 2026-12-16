@@ -275,7 +275,7 @@ if __name__ == "__main__":
     #folder = Path("results")/f"dqn_seed{args.seed}_steps{args.steps}"
     folder = Path("results")/"dqn_attempt_1"
     #for i in range(20):
-    model, history = train(0, 10000, folder)
+    model, history = train(args.seed, args.steps, folder)
     visualize(model, history, folder, args.seed)
 
 

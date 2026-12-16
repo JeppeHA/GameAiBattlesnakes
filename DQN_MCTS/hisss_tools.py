@@ -134,7 +134,7 @@ def serve(move, port):
             elif self.path == "/move":
                 try:
                     state = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
-                    check_solo(state)
+                    #check_solo(state)
                     self.reply({"move": move(state)})
                 except (ValueError, KeyError) as err:
                     self.reply({"error":str(err)}, 400)

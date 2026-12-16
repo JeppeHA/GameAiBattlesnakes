@@ -6,9 +6,9 @@ Then start a solo game in a second terminal using the CLI command in the README.
 """
 import argparse
 from stable_baselines3 import DQN
-from dqn_train import prepare_observation
+#from dqn_train import prepare_observation
 from hisss_tools import MOVES, serve
-
+from train_multi import prepare_observation
 
 def choose_move(state, model):
     """Choose one move for the current board. Return a Battlesnake direction string.
